@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "fields": {
+    "order_id": {"type": "integer", "minimum": 1},
+    "placed_on": {"type": "date"},
+    "total_eur": {"type": "number", "minimum": 0, "maximum": 10000},
+    "currency": {"type": "string", "enum": ["EUR"]},
+    "paid": {"type": "boolean"},
+    "note": {"type": "string", "nullable": true, "max_length": 40}
+  },
+  "unique_keys": [["order_id"]],
+  "allow_extra_columns": false
+}
