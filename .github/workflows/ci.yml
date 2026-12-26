@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - run: data-contract-gate examples/orders.contract.json examples/orders.valid.csv
+      - name: Verify the failure exit code
+        shell: bash
+        run: |
+          set +e
+          data-contract-gate examples/orders.contract.json examples/orders.invalid.csv --report report.json
+          code=$?
+          set -e
+          test "$code" -eq 1
